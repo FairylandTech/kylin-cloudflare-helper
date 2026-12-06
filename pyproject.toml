@@ -1,6 +1,6 @@
 [project]
 name = "kylin-cloudflare-helper"
-version = "0.1.0"
+version = "0.1.1"
 description = "Bind domains to Cloudflare per user with isolated, per-user scoped API tokens"
 readme = "README.md"
 authors = [

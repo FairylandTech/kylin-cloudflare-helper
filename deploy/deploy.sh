@@ -7,7 +7,7 @@
 # Every setting can be preset through environment variables to run non-interactively, e.g.:
 #   CF_ACCOUNT_ID=xxx CF_API_TOKEN=yyy PORT=8080 bash <(curl -fsSL .../deploy.sh)
 # The image comes from GitHub Container Registry by default. To pull from Docker Hub instead:
-#   IMAGE=fairylandtech/kylin-cloudflare-helper:latest bash <(curl -fsSL .../deploy.sh)
+#   IMAGE=fairylandfuture/kylin-cloudflare-helper:latest bash <(curl -fsSL .../deploy.sh)
 #
 # IMAGE, PORT and BIND given on the command line are saved to .env and win over saved values.
 # After installing, manage the service from the install directory with plain docker compose:
@@ -15,7 +15,7 @@
 set -euo pipefail
 
 DEFAULT_IMAGE="ghcr.io/fairylandtech/kylin/kylin-cloudflare-helper:latest"
-# Former default (Docker Hub); installs that saved it are moved to DEFAULT_IMAGE on upgrade.
+# Former default saved by older installs (a Docker Hub name that was never published); moved to DEFAULT_IMAGE on upgrade.
 OLD_DEFAULT_IMAGE="fairylandtech/kylin-cloudflare-helper:latest"
 CONTAINER_NAME="kylin-cloudflare-helper"
 INSTALL_DIR="${INSTALL_DIR:-/opt/kylin-cloudflare-helper}"
