@@ -148,7 +148,13 @@ uv run pytest
 ## 发布镜像（Docker Hub + GHCR）
 
 `.github/workflows/docker-publish.yml` 会在 push 到 `main` 或打 `v*` tag 时先跑测试，再构建
-`linux/amd64` + `linux/arm64` 镜像，**同时**推送到两个仓库（标签：`latest`、版本号、短 SHA）：
+`linux/amd64` + `linux/arm64` 镜像，**同时**推送到两个仓库。镜像标签只有两种：
+
+- push 到 `main`：只发布 `latest`
+- 打 tag：只发布与 tag 同名的标签，例如 tag `v0.2.0` → `fairylandfuture/kylin-cloudflare-helper:v0.2.0`。
+  tag 必须是 `vX.Y.Z` 格式，且与 `pyproject.toml` 的 `version` 一致，否则发布失败
+
+发布新版本：改 `pyproject.toml` 的 `version` → `uv lock` → 提交并合并到 `main` → `git tag v0.2.0 && git push origin v0.2.0`。
 
 | 仓库 | 默认镜像名 |
 | --- | --- |
