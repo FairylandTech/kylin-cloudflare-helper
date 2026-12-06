@@ -3,7 +3,7 @@ name: Publish Docker image
 on:
   push:
     branches: [main]
-    tags: ["v*"]
+    tags: ["v*"] # must be vX.Y.Z, checked in the publish job
   workflow_dispatch:
 
 env:
@@ -52,23 +52,40 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # Release tags must be vX.Y.Z and match the version in pyproject.toml.
+      - name: Check release tag
+        if: github.ref_type == 'tag'
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Release tag must look like v1.2.3, got '$tag'"
+            exit 1
+          fi
+          version="$(sed -n 's/^version = "\(.*\)"$/\1/p' pyproject.toml | head -n1)"
+          if [ "$tag" != "v${version}" ]; then
+            echo "::error::Tag '$tag' does not match pyproject.toml version '$version'"
+            exit 1
+          fi
+
+      # main -> latest only; tag vX.Y.Z -> vX.Y.Z only (no sha-*, no X.Y, no latest).
       - id: meta
         uses: docker/metadata-action@v5
         with:
           images: |
             ${{ env.DOCKERHUB_IMAGE }}
             ${{ env.GHCR_IMAGE }}
+          flavor: |
+            latest=false
           tags: |
-            type=raw,value=latest,enable={{is_default_branch}}
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=sha,format=short
+            type=raw,value=latest,enable=${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+            type=raw,value=${{ github.ref_name }},enable=${{ github.ref_type == 'tag' }}
 
       - uses: docker/build-push-action@v6
         with:
           context: .
           platforms: linux/amd64,linux/arm64
-          push: true
+          # e.g. workflow_dispatch on a feature branch: no tags, so build only
+          push: ${{ steps.meta.outputs.tags != '' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha

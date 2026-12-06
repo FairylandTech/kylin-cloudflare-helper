@@ -114,4 +114,6 @@ diff <(sed -n '/^name:/,$p' deploy/docker-compose.yml) <(sed -n "/<<'EOF'/,/^EOF
 ## CI / 发布
 
 `.github/workflows/docker-publish.yml`：push 到 `main` 或打 `v*` tag 时，先运行 `uv run pytest -q`，
-测试通过后构建 `linux/amd64` + `linux/arm64` 镜像，同时推送到 Docker Hub 和 GHCR。因此推送到 `main` 即会发布 `latest` 镜像。
+测试通过后构建 `linux/amd64` + `linux/arm64` 镜像，同时推送到 Docker Hub 和 GHCR。镜像标签只有两种：
+推送到 `main` 只发布 `latest`；打 tag 只发布同名标签（如 `v0.2.0`）。tag 必须是 `vX.Y.Z` 且与 `pyproject.toml` 的版本一致，
+否则 publish 任务失败。不要再加 `sha-*`、`X.Y` 等标签。
