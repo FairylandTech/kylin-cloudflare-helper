@@ -1,0 +1,27 @@
+[project]
+name = "kylin-cloudflare-helper"
+version = "0.1.0"
+description = "Bind domains to Cloudflare per user with isolated, per-user scoped API tokens"
+readme = "README.md"
+authors = [
+    { name = "Beau Dean", email = "fairylandfuture@outlook.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.165.2",
+    "httpx>=0.29.0",
+    "pydantic-settings>=2.16.4",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[project.scripts]
+kylin-cloudflare-helper = "kylin_cloudflare_helper:main"
+
+[build-system]
+requires = ["uv_build>=0.11.14,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
