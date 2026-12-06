@@ -38,8 +38,10 @@ src/kylin_cloudflare_helper/
   config.py       # Settings（环境变量 / .env）
 tests/test_api.py # 通过 FakeCloudflare 做的端到端 API 测试
 docs/API.md       # 面向调用方的 API 文档
-deploy.sh         # 服务器一键安装 / 升级脚本（docker compose）
-docker-compose.yml
+deploy/           # 部署相关文件全部放在这里
+  deploy.sh           # 服务器一键安装 / 升级脚本（docker compose）
+  docker-compose.yml  # 手动 compose 部署
+  .env.example        # 配置模板（compose 部署与本地开发共用）
 ```
 
 分层：`api.py` → `service.py` → `cloudflare.py` / `db.py`。路由只做参数解析和状态码，逻辑放在 service。
@@ -95,18 +97,18 @@ docker-compose.yml
 | 改动 | 同时更新 |
 | --- | --- |
 | 新增 / 修改接口、字段、错误码 | `docs/API.md`；README 的接口表 |
-| 新增配置项（`config.py`） | `.env.example`、README 配置表；如部署时需要询问，还要改 `deploy.sh` |
-| `docker-compose.yml` | `deploy.sh` 中内嵌的同一份 compose 内容（两者必须一致） |
-| Dockerfile 中的端口、uid（10001）、数据路径 `/app/data` | `docker-compose.yml`、`deploy.sh` |
+| 新增配置项（`config.py`） | `deploy/.env.example`、README 配置表；如部署时需要询问，还要改 `deploy/deploy.sh` |
+| `deploy/docker-compose.yml` | `deploy/deploy.sh` 中内嵌的同一份 compose 内容（两者必须一致） |
+| Dockerfile 中的端口、uid（10001）、数据路径 `/app/data` | `deploy/docker-compose.yml`、`deploy/deploy.sh` |
 | 版本号 | `pyproject.toml` 与 `src/kylin_cloudflare_helper/__init__.py` 的 `__version__` |
 
 检查两份 compose 是否一致：
 
 ```bash
-diff <(sed -n '/^name:/,$p' docker-compose.yml) <(sed -n "/<<'EOF'/,/^EOF/p" deploy.sh | sed '1d;$d' | sed -n '/^name:/,$p')
+diff <(sed -n '/^name:/,$p' deploy/docker-compose.yml) <(sed -n "/<<'EOF'/,/^EOF/p" deploy/deploy.sh | sed '1d;$d' | sed -n '/^name:/,$p')
 ```
 
-修改 `deploy.sh` 后至少运行 `bash -n deploy.sh`。脚本面向 Linux 服务器（会以 root 或 sudo 运行），
+修改 `deploy/deploy.sh` 后至少运行 `bash -n deploy/deploy.sh`。脚本面向 Linux 服务器（会以 root 或 sudo 运行），
 必须保证可重复执行：再次运行即升级，且不覆盖已有的 `.env` 和数据。
 
 ## CI / 发布

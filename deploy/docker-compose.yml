@@ -1,16 +1,18 @@
 # docker compose deployment for kylin-cloudflare-helper.
 #
+#   cd deploy
 #   cp .env.example .env   # fill in ACCESS_TOKENS, CF_ACCOUNT_ID, CF_API_TOKEN
+#   mkdir -p data && sudo chown 10001:10001 data
 #   docker compose up -d
 #
-# deploy.sh writes this same file into the install directory; keep the two in sync.
+# deploy/deploy.sh writes this same file into the install directory; keep the two in sync.
 # .env holds both the app settings (passed into the container) and the variables
 # interpolated below: IMAGE, HOST_BIND, HOST_PORT.
 name: kylin-cloudflare-helper
 
 services:
   kylin-cloudflare-helper:
-    image: ${IMAGE:-fairylandtech/kylin-cloudflare-helper:latest}
+    image: ${IMAGE:-ghcr.io/fairylandtech/kylin/kylin-cloudflare-helper:latest}
     container_name: kylin-cloudflare-helper
     restart: unless-stopped
     env_file: .env

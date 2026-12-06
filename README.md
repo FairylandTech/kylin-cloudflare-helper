@@ -16,7 +16,7 @@
 在服务器上执行：
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/FairylandTech/kylin-cloudflare-helper/main/deploy.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/FairylandTech/kylin-cloudflare-helper/main/deploy/deploy.sh)
 ```
 
 脚本会：检查/安装 Docker（get.docker.com 自带 compose 插件） → 交互式询问 `CF_ACCOUNT_ID`、`CF_API_TOKEN` → 自动生成 Access Token →
@@ -27,17 +27,18 @@ bash <(curl -fsSL https://raw.githubusercontent.com/FairylandTech/kylin-cloudfla
 也可以全部用环境变量预置、无交互运行：
 
 ```bash
-CF_ACCOUNT_ID=xxx CF_API_TOKEN=yyy PORT=8080 bash <(curl -fsSL https://raw.githubusercontent.com/FairylandTech/kylin-cloudflare-helper/main/deploy.sh)
+CF_ACCOUNT_ID=xxx CF_API_TOKEN=yyy PORT=8080 bash <(curl -fsSL https://raw.githubusercontent.com/FairylandTech/kylin-cloudflare-helper/main/deploy/deploy.sh)
 ```
 
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
-| `IMAGE` | `fairylandtech/kylin-cloudflare-helper:latest` | 镜像 |
+| `IMAGE` | `ghcr.io/fairylandtech/kylin/kylin-cloudflare-helper:latest` | 镜像（默认从 GHCR 拉取） |
 | `INSTALL_DIR` | `/opt/kylin-cloudflare-helper` | 配置（`.env`）与 SQLite 数据目录 |
 | `PORT` / `BIND` | `8000` / `0.0.0.0` | 宿主机监听端口 / 地址 |
 | `ACCESS_TOKENS` | 随机生成 | 首次安装时可指定 |
 
 `IMAGE`、`PORT`、`BIND` 会写入 `.env`（`IMAGE`、`HOST_PORT`、`HOST_BIND`），之后升级沿用；命令行再次指定则覆盖。
+旧版本安装时保存的 Docker Hub 默认镜像 `fairylandtech/kylin-cloudflare-helper:latest` 会在升级时自动切换为 GHCR 镜像。
 
 安装后在安装目录直接用 docker compose 管理：
 
@@ -51,9 +52,11 @@ docker compose down                           # 停止（数据保留在 data/�
 
 ### 手动用 docker compose 部署
 
-不使用脚本时，可以直接用仓库中的 [docker-compose.yml](docker-compose.yml)：
+部署相关文件都在 [deploy/](deploy) 目录：[deploy.sh](deploy/deploy.sh)、[docker-compose.yml](deploy/docker-compose.yml)、
+[.env.example](deploy/.env.example)。不使用脚本时，可以直接在该目录下用 docker compose：
 
 ```bash
+cd deploy
 cp .env.example .env   # 填入 ACCESS_TOKENS、CF_ACCOUNT_ID、CF_API_TOKEN；可选 IMAGE、HOST_PORT、HOST_BIND
 mkdir -p data && sudo chown 10001:10001 data   # 容器内以 uid 10001 运行，需要可写
 docker compose up -d
@@ -137,7 +140,7 @@ curl "$API/users/u1001/cloudflare-token" -H "$AUTH"
 
 ```bash
 uv sync
-cp .env.example .env   # 填入配置
+cp deploy/.env.example .env   # 填入配置（本地运行读取仓库根目录的 .env）
 uv run kylin-cloudflare-helper
 uv run pytest
 ```
@@ -164,13 +167,14 @@ GitHub → 组织（或个人）主页 → Packages → `kylin/kylin-cloudflare-
 Change visibility 设为 **Public**。如果组织禁止公开 package，需要先在组织 Settings → Packages 中允许。
 镜像的 `org.opencontainers.image.source` 标签会让 package 自动关联到本仓库。
 
-从 GHCR 部署：
+部署默认使用 GHCR 镜像（`deploy/deploy.sh`、`deploy/docker-compose.yml` 的 `IMAGE` 默认值）。改从 Docker Hub 部署：
 
 ```bash
-IMAGE=ghcr.io/fairylandtech/kylin/kylin-cloudflare-helper:latest bash <(curl -fsSL https://raw.githubusercontent.com/FairylandTech/kylin-cloudflare-helper/main/deploy.sh)
+IMAGE=fairylandtech/kylin-cloudflare-helper:latest bash <(curl -fsSL https://raw.githubusercontent.com/FairylandTech/kylin-cloudflare-helper/main/deploy/deploy.sh)
 ```
 
-如果 Docker Hub 镜像名不是 `fairylandtech/kylin-cloudflare-helper`，请同步修改 `deploy.sh` 中的 `IMAGE` 默认值。
+如果 GHCR 镜像名不是 `ghcr.io/fairylandtech/kylin/kylin-cloudflare-helper`，请同步修改 `deploy/deploy.sh` 中的 `DEFAULT_IMAGE`
+以及两份 compose 中的 `IMAGE` 默认值。
 
 手动发布：
 
