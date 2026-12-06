@@ -100,7 +100,7 @@ deploy/           # 部署相关文件全部放在这里
 | 新增配置项（`config.py`） | `deploy/.env.example`、README 配置表；如部署时需要询问，还要改 `deploy/deploy.sh` |
 | `deploy/docker-compose.yml` | `deploy/deploy.sh` 中内嵌的同一份 compose 内容（两者必须一致） |
 | Dockerfile 中的端口、uid（10001）、数据路径 `/app/data` | `deploy/docker-compose.yml`、`deploy/deploy.sh` |
-| 版本号 | `pyproject.toml` 与 `src/kylin_cloudflare_helper/__init__.py` 的 `__version__` |
+| 版本号 | 只改 `pyproject.toml`（`__version__` 从包元数据读取），然后运行 `uv lock` 并提交 `uv.lock` |
 
 检查两份 compose 是否一致：
 

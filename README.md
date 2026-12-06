@@ -170,7 +170,7 @@ Change visibility 设为 **Public**。如果组织禁止公开 package，需要�
 部署默认使用 GHCR 镜像（`deploy/deploy.sh`、`deploy/docker-compose.yml` 的 `IMAGE` 默认值）。改从 Docker Hub 部署：
 
 ```bash
-IMAGE=fairylandtech/kylin-cloudflare-helper:latest bash <(curl -fsSL https://raw.githubusercontent.com/FairylandTech/kylin-cloudflare-helper/main/deploy/deploy.sh)
+IMAGE=fairylandfuture/kylin-cloudflare-helper:latest bash <(curl -fsSL https://raw.githubusercontent.com/FairylandTech/kylin-cloudflare-helper/main/deploy/deploy.sh)
 ```
 
 如果 GHCR 镜像名不是 `ghcr.io/fairylandtech/kylin/kylin-cloudflare-helper`，请同步修改 `deploy/deploy.sh` 中的 `DEFAULT_IMAGE`
